@@ -62,7 +62,7 @@ def synthetic_columns(names, days, seed=0, delisted=None):
             "vwap": (opening + close) / 2,
             "volume": volume,
             "amount": amount,
-            "funding": funding,
+            "funding_rate": funding,
             "factor": np.ones(days),
             "change": np.r_[np.nan, close[1:] / close[:-1] - 1],
         }

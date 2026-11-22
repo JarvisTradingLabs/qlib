@@ -17,7 +17,7 @@ Each day, after ``jarvis-data sync`` and ``jarvis-data dump qlib``:
    - at least ``min_coverage`` of the universe's members have a close on the decision day and
      a finite score (a partial dump);
    - no raw feature is NaN for more than ``max_feature_nan`` of the members (a field the data
-     does not have yet, such as ``$funding`` before the month's archive);
+     does not have yet, such as ``$funding_rate`` before the month's archive);
    - no two scores are equal at the edge of the long or short side (a model with few distinct
      outputs): the names held there would be chosen by instrument name. ``--allow-ties`` trades it.
 

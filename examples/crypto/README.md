@@ -24,7 +24,7 @@ qrun examples/crypto/workflow_config_lightgbm_Alpha158_crypto.yaml
 | --- | --- |
 | `qlib_init.region: crypto` | 不按手数取整、没有涨跌停、`risk_analysis` 按一年 365 天年化 |
 | `market: top100` | `dump qlib` 写的按时点 universe；训练、预测、选币都只用当天在 universe 里的币 |
-| `label` | `Ref($close,-2)/Ref($close,-1)-1-Ref($funding,-2)`：t 日收盘的分数在 t+1 收盘成交，持有到 t+2 收盘，多头付当天的资金费、空头收 |
+| `label` | `Ref($close,-2)/Ref($close,-1)-1-Ref($funding_rate,-2)`：t 日收盘的分数在 t+1 收盘成交，持有到 t+2 收盘，多头付当天的资金费、空头收 |
 | `portfolio` | `quantile`（或 `n_long`/`n_short`）、`gross`/`net`（多空各占多少权益）、`weighting`、`buffer`（降换手）、`max_weight`、`min_names` |
 | `costs` | `fee`（可用 `fees` 按币覆盖）、`spread_tiers`（按 30 日成交额分档的滑点）、`impact`（平方根冲击）、`max_participation`（单日最多占成交额的比例） |
 | `backtest.account` | 回测本金（USDT）。冲击成本随它变大，设成实际要交易的资金 |
@@ -70,7 +70,7 @@ result.summary()       # 年化、IR、回撤、成本、资金费、换手、�
 每天按这个顺序：
 
 1. **估值**：持仓按收盘价重估。某天没有收盘价（没有 K 线或没有成交），沿用上一个价格，这一天也不能交易。
-2. **资金费**：持有过这一天的仓位付 `名义价值 × $funding`（为正时多头付、空头收）。`$funding` 为 NaN（当月还没发布、缺记录）时不扣，
+2. **资金费**：持有过这一天的仓位付 `名义价值 × $funding_rate`（为正时多头付、空头收）。`$funding_rate` 为 NaN（当月还没发布、缺记录）时不扣，
    计入报表的 `funding_missing`；设 `funding_missing: raise` 则直接报错。
 3. **调仓**：按决策日的分数算目标权重，目标名义价值 = 权重 × 当时权益，减去现有仓位就是要成交的量。当天不能交易的币保持原仓位；
    当天下架的币不进入目标。`max_participation` 限制单日成交量，超出的部分留到之后几天。
@@ -101,7 +101,7 @@ python -m qlib.contrib.crypto.live \
 3. 检查，任何一条不满足就**不写文件**、退出码 2：
    - 决策日不能比今天（UTC）早超过 `--max-age-days`（2）天：说明 sync 没跑；
    - universe 成员里至少 `--min-coverage`（90%）当天有收盘价、有分数：说明 dump 不完整；
-   - 任何一个原始特征在成员中 NaN 的比例不超过 `--max-feature-nan`（50%）：说明某个字段还没有数据（例如用 `$funding` 做特征，
+   - 任何一个原始特征在成员中 NaN 的比例不超过 `--max-feature-nan`（50%）：说明某个字段还没有数据（例如用 `$funding_rate` 做特征，
      而当月资金费还没发布）；
    - 多头或空头那一侧的边缘不能有并列的分数（模型输出的不同取值太少，如只有几棵树）：并列的币由币名字母序决定谁入选，
      不是模型决定的。`--allow-ties` 可强制放行。
@@ -143,7 +143,7 @@ d+1 的收盘、也就是 d+2 日 00:00 UTC 成交。在别的时刻成交就是
 ## 上线前
 
 - 成本：用几天的真实成交校准 `fee`、`spread_tiers`、`impact`，`account` 设成实际资金。
-- 特征：只用实盘当天能拿到的字段。Vision 的资金费按月发布，`$funding` 当月是 NaN；metrics 也晚一天。label 用 `$funding` 没问题，
+- 特征：只用实盘当天能拿到的字段。Vision 的资金费按月发布，`$funding_rate` 当月是 NaN；metrics 也晚一天。label 用 `$funding_rate` 没问题，
   特征用它会被第 3 步的检查拦下。
 - 先只出目标、不下单，跑几天，看每天的目标、换手和回测是否一致。
 - 时间一律用 UTC。

@@ -20,8 +20,8 @@ Each day, in order
 ------------------
 1. Mark: a position earns ``quantity x (close - last mark)``. On a day without a close
    (no bar, or no trade) the position keeps its last mark and cannot trade.
-2. Funding: a position held through the day pays ``notional x $funding`` (shorts receive when
-   positive). A NaN ``$funding`` (not published yet, a missing record) charges nothing and is
+2. Funding: a position held through the day pays ``notional x $funding_rate`` (shorts receive when
+   positive). A NaN ``$funding_rate`` (not published yet, a missing record) charges nothing and is
    counted in ``funding_missing``; ``funding_missing="raise"`` stops instead.
 3. Trade: on a rebalance day, the targets of :class:`LongShortPortfolio` from the decision day's
    scores, as fractions of the equity, minus what is held. An instrument that cannot trade today
@@ -294,7 +294,9 @@ def backtest_long_short(
         exposed = through != 0
         missing = exposed & ~known
         if missing.any() and funding_missing == "raise":
-            raise ValueError(f"{day.date()}: no $funding for held {[names[j] for j in np.flatnonzero(missing)][:5]}")
+            raise ValueError(
+                f"{day.date()}: no $funding_rate for held {[names[j] for j in np.flatnonzero(missing)][:5]}"
+            )
         funding_pnl = -float(np.sum(through[exposed & known] * rate[exposed & known]))
 
         if deal_price == "vwap":
@@ -375,7 +377,7 @@ def backtest_long_short(
     trades = pd.DataFrame(trade_rows, columns=["datetime", "instrument", "value", "price", "cost", "kind"])
     if int(report["funding_missing"].sum()):
         logger.warning(
-            f"$funding was missing for {int(report['funding_missing'].sum())} position-days "
+            f"$funding_rate was missing for {int(report['funding_missing'].sum())} position-days "
             f"(the last on {report.index[report['funding_missing'] > 0][-1].date()}): they were charged nothing"
         )
     tied_days = int(report["tied_boundary"].sum())

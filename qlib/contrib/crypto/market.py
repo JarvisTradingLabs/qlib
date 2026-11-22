@@ -6,8 +6,9 @@ Each frame is days by instruments, on the qlib calendar:
 - ``close``: the last-price close. NaN on a day without a bar or without a trade; a day with a
   NaN close is a day the instrument cannot be traded and keeps its last mark.
 - ``vwap``: the day's volume-weighted price, the deal price of ``deal_price="vwap"``.
-- ``funding``: the funding rates settled in (d 00:00, d+1 00:00] UTC, summed. Positive: longs pay.
-  NaN where the data does not know it (the current month, a missing record).
+- ``funding``: the funding rates settled in (d 00:00, d+1 00:00] UTC, summed (read from
+  ``$funding_rate``). Positive: longs pay. NaN where the data does not know it (the current month,
+  a missing record).
 - ``amount``: the quote volume, for liquidity tiers and impact.
 - ``delist``: True on the last day of a listing span that ends before the data does: a position
   still open then is closed at that day's close, as the exchange settles it.
@@ -26,7 +27,7 @@ from ...log import get_module_logger
 
 logger = get_module_logger("crypto.market")
 
-FIELDS = {"close": "$close", "vwap": "$vwap", "funding": "$funding", "amount": "$amount"}
+FIELDS = {"close": "$close", "vwap": "$vwap", "funding": "$funding_rate", "amount": "$amount"}
 
 
 @dataclass
@@ -77,7 +78,7 @@ class PerpMarket:
         for name, field in FIELDS.items():
             frames[name] = _field(names, field, days, freq)
         if frames["funding"].isna().all().all():
-            logger.warning("No $funding in the data: funding is not charged")
+            logger.warning("No $funding_rate in the data: funding is not charged")
         delist = pd.DataFrame(False, index=days, columns=pd.Index(names, name="instrument"))
         spans = D.list_instruments(D.instruments("all"), as_list=False, freq=freq)
         data_end = pd.Timestamp(D.calendar(freq=freq)[-1])

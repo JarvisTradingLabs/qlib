@@ -12,10 +12,10 @@ from qlib.contrib.crypto import live
 from qlib.data import D
 
 FEATURES = (
-    ["$close/Ref($close,1)-1", "Mean($close,5)/$close-1", "$volume/Mean($volume,10)", "$funding"],
+    ["$close/Ref($close,1)-1", "Mean($close,5)/$close-1", "$volume/Mean($volume,10)", "$funding_rate"],
     ["RET1", "MA5", "VOL10", "FUND"],
 )
-LABEL = (["Ref($close,-2)/Ref($close,-1)-1-Ref($funding,-2)"], ["LABEL0"])
+LABEL = (["Ref($close,-2)/Ref($close,-1)-1-Ref($funding_rate,-2)"], ["LABEL0"])
 
 
 def task(calendar, record_config):

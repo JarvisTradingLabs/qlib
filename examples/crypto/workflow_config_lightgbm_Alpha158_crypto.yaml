@@ -24,7 +24,7 @@ data_handler_config: &data_handler_config
           kwargs: {fields_group: label}
     # a score of day t trades at the close of t + 1 and is held to the close of t + 2;
     # a long pays that day's funding, a short receives it
-    label: [["Ref($close, -2) / Ref($close, -1) - 1 - Ref($funding, -2)"], ["LABEL0"]]
+    label: [["Ref($close, -2) / Ref($close, -1) - 1 - Ref($funding_rate, -2)"], ["LABEL0"]]
 perp_analysis_config: &perp_analysis_config
     portfolio:
         quantile: 0.1                  # long the top 10%, short the bottom 10% of the universe

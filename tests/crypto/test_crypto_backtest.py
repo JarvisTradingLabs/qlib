@@ -79,7 +79,7 @@ def test_scores_after_end_time_are_ignored_and_unknown_days_without_it_are_an_er
 
 def test_the_return_is_the_label_of_the_targets():
     """Daily rebalancing without costs: the day's return is the targets' label, with funding:
-    Ref($close, -2) / Ref($close, -1) - 1 - Ref($funding, -2) of the decision day."""
+    Ref($close, -2) / Ref($close, -1) - 1 - Ref($funding_rate, -2) of the decision day."""
     rng = np.random.default_rng(7)
     names = [f"C{i:02d}" for i in range(20)]
     days = 40
@@ -236,7 +236,7 @@ def test_missing_funding_is_counted_or_refused():
     result = run(mkt, signal(mkt.days[:3], A=1.0, B=-1.0))
     assert result.report["funding_missing"].tolist() == [0, 1, 0]
     assert result.report.loc["2024-01-03", "funding"] == pytest.approx(0.5 * 0.001)
-    with pytest.raises(ValueError, match="no \\$funding for held"):
+    with pytest.raises(ValueError, match="no \\$funding_rate for held"):
         run(mkt, signal(mkt.days[:3], A=1.0, B=-1.0), funding_missing="raise")
 
 
